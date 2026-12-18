@@ -1,0 +1,4 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<rss version="2.0"><channel><title>Jeffrey Yang (outfmur)</title><link>https://outfmur.github.io/</link><description>Notes on practical AI agent workflows and engineering discipline.</description>
+<item><title>Handing Claude&#x27;s long, hard tasks to Codex: from hard to constrain to following instructions</title><link>https://outfmur.github.io/posts/codex-handoff/</link><guid>https://outfmur.github.io/posts/codex-handoff/</guid><description>When a coding agent takes over a project that another agent has worked on for months, the hard part is rarely writing code. The hard part is getting the new agent to pick up where the old one...</description><pubDate>Fri, 18 Dec 2026 00:00:00 +0800</pubDate></item>
+</channel></rss>
