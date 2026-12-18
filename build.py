@@ -24,13 +24,38 @@ def parse(path):
     text = re.sub(r"^# .+\n", "", text, count=1, flags=re.M)
     return meta, text
 
-def page(title, body, canonical, description, prefix, image=None):
+def image_size(path):
+    """Return (width, height) for PNG or JPEG files, or None if unknown."""
+    try:
+        data = Path(path).read_bytes()
+    except OSError:
+        return None
+    if data[:8] == b"\x89PNG\r\n\x1a\n":
+        return int.from_bytes(data[16:20], "big"), int.from_bytes(data[20:24], "big")
+    if data[:2] == b"\xff\xd8":
+        i = 2
+        while i + 9 < len(data):
+            if data[i] != 0xFF:
+                i += 1
+                continue
+            marker = data[i + 1]
+            if marker in (0xD8, 0x01) or 0xD0 <= marker <= 0xD7:
+                i += 2
+                continue
+            seg = int.from_bytes(data[i + 2:i + 4], "big")
+            if 0xC0 <= marker <= 0xCF and marker not in (0xC4, 0xC8, 0xCC):
+                return int.from_bytes(data[i + 7:i + 9], "big"), int.from_bytes(data[i + 5:i + 7], "big")
+            i += 2 + seg
+    return None
+
+def page(title, body, canonical, description, prefix, image=None, image_alt="", image_size=None):
     home = prefix if prefix else "./"
     image_meta = ""
     twitter_image = ""
     if image:
         iu = html.escape(f"{SITE}/{image}")
-        image_meta = f'<meta property="og:image" content="{iu}">\n<meta property="og:image:width" content="2000">\n<meta property="og:image:height" content="840">\n<meta property="og:image:alt" content="Diagram of the handoff loop: brief, execution, audit, then a clean context boundary into the next round">\n'
+        dims = f'<meta property="og:image:width" content="{image_size[0]}">\n<meta property="og:image:height" content="{image_size[1]}">\n' if image_size else ""
+        image_meta = f'<meta property="og:image" content="{iu}">\n{dims}<meta property="og:image:alt" content="{html.escape(image_alt)}">\n'
         twitter_image = f'<meta name="twitter:image" content="{iu}">\n'
     return f"""<!doctype html>
 <html lang="en">
@@ -81,11 +106,13 @@ for src in sorted((ROOT / "src").glob("*.md")):
     cover_html = ""
     if cover:
         alt = html.escape(meta.get("cover_alt", meta["title"]))
-        cover_html = f'<figure class="cover"><img src="../../{html.escape(cover)}" alt="{alt}" width="2000" height="840"></figure>\n'
+        size = image_size(ROOT / cover)
+        dims = f' width="{size[0]}" height="{size[1]}"' if size else ""
+        cover_html = f'<figure class="cover"><img src="../../{html.escape(cover)}" alt="{alt}"{dims}></figure>\n'
     head = f'<article>\n<h1>{html.escape(meta["title"])}</h1>\n<p class="meta">{html.escape(date)} | {html.escape(meta.get("author", "Jeffrey Yang"))}</p>\n{cover_html}{body}\n</article>'
     out = ROOT / "posts" / slug
     out.mkdir(parents=True, exist_ok=True)
-    (out / "index.html").write_text(page(meta["title"], head, url, summary(md_text), "../../", cover or None), encoding="utf-8")
+    (out / "index.html").write_text(page(meta["title"], head, url, summary(md_text), "../../", cover or None, meta.get("cover_alt", meta["title"]), image_size(ROOT / cover) if cover else None), encoding="utf-8")
     posts.append((date, meta["title"], slug, url, summary(md_text)))
 
 posts.sort(reverse=True)
