@@ -24,8 +24,14 @@ def parse(path):
     text = re.sub(r"^# .+\n", "", text, count=1, flags=re.M)
     return meta, text
 
-def page(title, body, canonical, description, prefix):
+def page(title, body, canonical, description, prefix, image=None):
     home = prefix if prefix else "./"
+    image_meta = ""
+    twitter_image = ""
+    if image:
+        iu = html.escape(f"{SITE}/{image}")
+        image_meta = f'<meta property="og:image" content="{iu}">\n<meta property="og:image:width" content="2000">\n<meta property="og:image:height" content="840">\n<meta property="og:image:alt" content="Diagram of the handoff loop: brief, execution, audit, then a clean context boundary into the next round">\n'
+        twitter_image = f'<meta name="twitter:image" content="{iu}">\n'
     return f"""<!doctype html>
 <html lang="en">
 <head>
@@ -39,10 +45,10 @@ def page(title, body, canonical, description, prefix):
 <meta property="og:description" content="{html.escape(description)}">
 <meta property="og:url" content="{canonical}">
 <meta property="og:site_name" content="{html.escape(TITLE)}">
-<meta name="twitter:card" content="summary">
+{image_meta}<meta name="twitter:card" content="{'summary_large_image' if image else 'summary'}">
 <meta name="twitter:title" content="{html.escape(title)}">
 <meta name="twitter:description" content="{html.escape(description)}">
-<link rel="alternate" type="application/rss+xml" title="{html.escape(TITLE)}" href="{SITE}/feed.xml">
+{twitter_image}<link rel="alternate" type="application/rss+xml" title="{html.escape(TITLE)}" href="{SITE}/feed.xml">
 <link rel="stylesheet" href="{prefix}style.css">
 </head>
 <body>
@@ -71,10 +77,15 @@ for src in sorted((ROOT / "src").glob("*.md")):
     body = markdown.markdown(md_text, extensions=["tables", "fenced_code", "sane_lists"])
     url = f"{SITE}/posts/{slug}/"
     date = meta.get("date", "")
-    head = f'<article>\n<h1>{html.escape(meta["title"])}</h1>\n<p class="meta">{html.escape(date)} | {html.escape(meta.get("author", "Jeffrey Yang"))}</p>\n{body}\n</article>'
+    cover = meta.get("cover", "")
+    cover_html = ""
+    if cover:
+        alt = html.escape(meta.get("cover_alt", meta["title"]))
+        cover_html = f'<figure class="cover"><img src="../../{html.escape(cover)}" alt="{alt}" width="2000" height="840"></figure>\n'
+    head = f'<article>\n<h1>{html.escape(meta["title"])}</h1>\n<p class="meta">{html.escape(date)} | {html.escape(meta.get("author", "Jeffrey Yang"))}</p>\n{cover_html}{body}\n</article>'
     out = ROOT / "posts" / slug
     out.mkdir(parents=True, exist_ok=True)
-    (out / "index.html").write_text(page(meta["title"], head, url, summary(md_text), "../../"), encoding="utf-8")
+    (out / "index.html").write_text(page(meta["title"], head, url, summary(md_text), "../../", cover or None), encoding="utf-8")
     posts.append((date, meta["title"], slug, url, summary(md_text)))
 
 posts.sort(reverse=True)

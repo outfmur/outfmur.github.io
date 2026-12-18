@@ -6,6 +6,8 @@ slug: codex-handoff
 layout: post
 canonical_url: "https://outfmur.github.io/posts/codex-handoff/"
 tags: [ai-agents, codex, claude, workflow]
+cover: assets/codex-handoff-cover.png
+cover_alt: "Diagram of the structured agent handoff: 01 Brief, 02 Execution and 03 Audit, with a return loop labeled clean context boundary to next round"
 ---
 
 # Handing Claude's long, hard tasks to Codex: from hard to constrain to following instructions

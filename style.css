@@ -22,3 +22,5 @@ ul.posts { list-style: none; padding: 0; }
 ul.posts li { margin-bottom: 20px; }
 ul.posts p { margin: 4px 0 0; color: var(--muted); }
 footer { border-top: 1px solid var(--line); padding-top: 16px; padding-bottom: 30px; color: var(--muted); font-size: 15px; }
+figure.cover { margin: 20px 0 28px; }
+figure.cover img { display: block; width: 100%; height: auto; border: 1px solid var(--line); border-radius: 6px; }

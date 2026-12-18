@@ -11,9 +11,14 @@
 <meta property="og:description" content="When a coding agent takes over a project that another agent has worked on for months, the hard part is rarely writing code. The hard part is getting the new agent to pick up where the old one...">
 <meta property="og:url" content="https://outfmur.github.io/posts/codex-handoff/">
 <meta property="og:site_name" content="Jeffrey Yang (outfmur)">
-<meta name="twitter:card" content="summary">
+<meta property="og:image" content="https://outfmur.github.io/assets/codex-handoff-cover.png">
+<meta property="og:image:width" content="2000">
+<meta property="og:image:height" content="840">
+<meta property="og:image:alt" content="Diagram of the handoff loop: brief, execution, audit, then a clean context boundary into the next round">
+<meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="Handing Claude&#x27;s long, hard tasks to Codex: from hard to constrain to following instructions">
 <meta name="twitter:description" content="When a coding agent takes over a project that another agent has worked on for months, the hard part is rarely writing code. The hard part is getting the new agent to pick up where the old one...">
+<meta name="twitter:image" content="https://outfmur.github.io/assets/codex-handoff-cover.png">
 <link rel="alternate" type="application/rss+xml" title="Jeffrey Yang (outfmur)" href="https://outfmur.github.io/feed.xml">
 <link rel="stylesheet" href="../../style.css">
 </head>
@@ -23,6 +28,7 @@
 <article>
 <h1>Handing Claude&#x27;s long, hard tasks to Codex: from hard to constrain to following instructions</h1>
 <p class="meta">2026-12-18 | Jeffrey Yang (outfmur)</p>
+<figure class="cover"><img src="../../assets/codex-handoff-cover.png" alt="Diagram of the structured agent handoff: 01 Brief, 02 Execution and 03 Audit, with a return loop labeled clean context boundary to next round" width="2000" height="840"></figure>
 <p>When a coding agent takes over a project that another agent has worked on for months, the hard part is rarely writing code. The hard part is getting the new agent to pick up where the old one stopped, stay inside the instructions for days, and report honestly when it fails.</p>
 <p>In early December 2026, I moved three work lanes of a long-running job-application project from Claude to Codex. The lanes deal with structured form filling, reading application questions, and matching job requirements to a candidate's experience. This post describes what went wrong at first, the handoff routine we built, and what 17 reviewed rounds between December 12 and December 18 show about whether it works. The templates, checklists and a small checking script are public: <a href="https://github.com/outfmur/ai-agent-handoff-kit">github.com/outfmur/ai-agent-handoff-kit</a>. The project's own code and algorithms stay private.</p>
 <h2>The starting point</h2>
